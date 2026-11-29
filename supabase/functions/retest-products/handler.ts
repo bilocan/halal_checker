@@ -237,6 +237,7 @@ export async function handleApply(
   adminClient: SupabaseClient,
   runId: string,
   barcodes: string[] | undefined,
+  actorId?: string,
 ): Promise<Response> {
   let query = adminClient
     .from('product_retest_diffs')
@@ -261,6 +262,21 @@ export async function handleApply(
         .update({ applied: true, applied_at: new Date().toISOString() })
         .eq('id', diff.id)
       applied++
+      // Writes above use the service role, so the DB audit trigger cannot see
+      // the caller — attribute the change to the verified superadmin.
+      if (actorId) {
+        const { error: auditError } = await adminClient.rpc('log_admin_action_as', {
+          p_actor_id: actorId,
+          p_action: 'retest.apply',
+          p_entity: 'product_analysis',
+          p_entity_id: diff.barcode,
+          p_barcode: diff.barcode,
+          p_new: payload.analysis as unknown as Record<string, unknown>,
+          p_note: `retest run ${runId}`,
+          p_source: 'edge',
+        })
+        if (auditError) console.error(`[${diff.barcode}] audit log error`, auditError)
+      }
     } catch (e) {
       errors.push({ barcode: diff.barcode as string, reason: String(e) })
     }
@@ -318,7 +334,11 @@ export async function handleLatestRun(adminClient: SupabaseClient): Promise<Resp
 }
 
 /** Core action dispatch (auth already verified by the caller). */
-export async function handleRetestRequest(req: Request, adminClient: SupabaseClient): Promise<Response> {
+export async function handleRetestRequest(
+  req: Request,
+  adminClient: SupabaseClient,
+  actorId?: string,
+): Promise<Response> {
   let body: Record<string, unknown>
   try {
     body = await req.json()
@@ -356,7 +376,7 @@ export async function handleRetestRequest(req: Request, adminClient: SupabaseCli
   if (action === 'apply') {
     if (typeof body.runId !== 'string') return json({ error: 'runId is required' }, 400)
     const barcodes = Array.isArray(body.barcodes) ? body.barcodes.map(String) : undefined
-    return handleApply(adminClient, body.runId, barcodes)
+    return handleApply(adminClient, body.runId, barcodes, actorId)
   }
 
   if (action === 'discard') {

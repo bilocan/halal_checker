@@ -88,3 +88,18 @@ Deno.test('toProduct — defaults haramLabels, suspiciousLabels, labelWarnings w
   assertEquals(p.suspiciousLabels, [])
   assertEquals(p.labelWarnings, {})
 })
+
+Deno.test('toProduct — exposes admin verdict override', () => {
+  const p = toProduct({
+    barcode: '1',
+    name: 'X',
+    admin_verdict: 'halal',
+    admin_verdict_at: '2026-11-29T00:00:00Z',
+  })
+  assertEquals(p.adminVerdict, 'halal')
+  assertEquals(p.adminVerdictAt, '2026-11-29T00:00:00Z')
+})
+
+Deno.test('toProduct — adminVerdict null when not overridden', () => {
+  assertEquals(toProduct({ barcode: '1', name: 'X' }).adminVerdict, null)
+})

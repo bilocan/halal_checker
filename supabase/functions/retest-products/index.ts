@@ -40,5 +40,5 @@ Deno.serve(async (req) => {
     return json({ error: 'Forbidden — superadmin only' }, 403)
   }
 
-  return handleRetestRequest(req, adminClient)
+  return handleRetestRequest(req, adminClient, user.id)
 })

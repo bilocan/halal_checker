@@ -49,6 +49,9 @@ export function toProduct(row: Record<string, any>) {
     allergensTags:         row.allergens_tags ?? [],
     tracesTags:            row.traces_tags ?? [],
     tagsPopulated:         (row.tags_version ?? 0) > 0,
+    // Admin override (product_analysis.admin_verdict) — wins over the computed verdict.
+    adminVerdict:          row.admin_verdict ?? null,
+    adminVerdictAt:        row.admin_verdict_at ?? null,
   }
 }
 
