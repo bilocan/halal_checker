@@ -430,19 +430,30 @@ class _StartDiscussionSheet extends StatefulWidget {
 
 class _StartDiscussionSheetState extends State<_StartDiscussionSheet> {
   final _titleController = TextEditingController();
+  final _bodyController = TextEditingController();
   bool _submitting = false;
+  bool _attempted = false;
 
   @override
   void dispose() {
     _titleController.dispose();
+    _bodyController.dispose();
     super.dispose();
   }
 
+  bool get _titleValid =>
+      CommunityService.isDiscussionTitleValid(_titleController.text);
+  bool get _bodyValid =>
+      CommunityService.isDiscussionBodyValid(_bodyController.text);
+
   Future<void> _submit() async {
+    setState(() => _attempted = true);
+    if (!_titleValid || !_bodyValid) return;
     setState(() => _submitting = true);
     final discussion = await CommunityService.startDiscussion(
       barcode: widget.barcode,
       title: _titleController.text.trim(),
+      body: _bodyController.text.trim(),
     );
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -473,47 +484,79 @@ class _StartDiscussionSheetState extends State<_StartDiscussionSheet> {
         20,
         MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            loc.startDiscussionTitle,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _titleController,
-            maxLength: 120,
-            decoration: InputDecoration(
-              labelText: loc.topicOptionalLabel,
-              hintText: loc.topicOptionalHint,
-              border: const OutlineInputBorder(),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              loc.startDiscussionTitle,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.blue.shade700,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('start_discussion_title'),
+              controller: _titleController,
+              maxLength: 120,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: loc.discussionTopicLabel,
+                hintText: loc.topicOptionalHint,
+                errorText: _attempted && !_titleValid
+                    ? loc.discussionTopicRequired(
+                        CommunityService.minDiscussionTitleLength,
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
               ),
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(loc.startDiscussionButton),
+              onChanged: (_) => setState(() {}),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('start_discussion_body'),
+              controller: _bodyController,
+              minLines: 3,
+              maxLines: 6,
+              maxLength: 4000,
+              decoration: InputDecoration(
+                labelText: loc.discussionMessageLabel,
+                hintText: loc.discussionMessageHint,
+                alignLabelWithHint: true,
+                errorText: _attempted && !_bodyValid
+                    ? loc.discussionMessageRequired(
+                        CommunityService.minDiscussionBodyLength,
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const Key('start_discussion_submit'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.blue.shade700,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _submitting || !_titleValid || !_bodyValid
+                    ? null
+                    : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(loc.startDiscussionButton),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

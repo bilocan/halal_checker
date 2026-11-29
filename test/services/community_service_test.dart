@@ -64,6 +64,9 @@ Map<String, dynamic> _commentRow({
   'parent_id': ?parentId,
 };
 
+const kTitle = 'Is the gelatin halal?';
+const kBody = 'The label does not say which animal the gelatin is from.';
+
 void main() {
   tearDown(CommunityService.resetForTesting);
 
@@ -93,7 +96,11 @@ void main() {
 
     test('startDiscussion returns null', () async {
       expect(
-        await CommunityService.startDiscussion(barcode: '111222333'),
+        await CommunityService.startDiscussion(
+          barcode: '111222333',
+          title: kTitle,
+          body: kBody,
+        ),
         isNull,
       );
     });
@@ -156,7 +163,11 @@ void main() {
 
     test('startDiscussion returns null when uid is null', () async {
       expect(
-        await CommunityService.startDiscussion(barcode: '111222333'),
+        await CommunityService.startDiscussion(
+          barcode: '111222333',
+          title: kTitle,
+          body: kBody,
+        ),
         isNull,
       );
     });
@@ -377,43 +388,62 @@ void main() {
           _discussionRow(id: 'disc-new', barcode: '111222333');
       final result = await CommunityService.startDiscussion(
         barcode: '111222333',
+        title: kTitle,
+        body: kBody,
       );
       expect(result, isNotNull);
       expect(result!.id, 'disc-new');
       expect(result.barcode, '111222333');
     });
 
-    test('payload includes created_by uid', () async {
-      Map<String, dynamic>? captured;
-      CommunityService.fakeInsertDiscussion = (p) async {
-        captured = p;
+    test(
+      'sends trimmed topic and opening message to start_discussion',
+      () async {
+        Map<String, dynamic>? captured;
+        CommunityService.fakeInsertDiscussion = (p) async {
+          captured = p;
+          return _discussionRow(title: kTitle);
+        };
+        await CommunityService.startDiscussion(
+          barcode: '111222333',
+          title: '  $kTitle  ',
+          body: '  $kBody  ',
+        );
+        expect(captured!['p_barcode'], '111222333');
+        expect(captured!['p_title'], kTitle);
+        expect(captured!['p_body'], kBody);
+        expect(captured!['p_challenge_id'], isNull);
+      },
+    );
+
+    test('missing topic is rejected without a request', () async {
+      var called = false;
+      CommunityService.fakeInsertDiscussion = (_) async {
+        called = true;
         return _discussionRow();
       };
-      await CommunityService.startDiscussion(barcode: '111222333');
-      expect(captured!['created_by'], 'uid-me');
-    });
-
-    test('title included when non-empty', () async {
-      Map<String, dynamic>? captured;
-      CommunityService.fakeInsertDiscussion = (p) async {
-        captured = p;
-        return _discussionRow(title: 'Is this halal?');
-      };
-      await CommunityService.startDiscussion(
+      final result = await CommunityService.startDiscussion(
         barcode: '111222333',
-        title: 'Is this halal?',
+        title: '  ',
+        body: kBody,
       );
-      expect(captured!['title'], 'Is this halal?');
+      expect(result, isNull);
+      expect(called, isFalse);
     });
 
-    test('empty title omitted from payload', () async {
-      Map<String, dynamic>? captured;
-      CommunityService.fakeInsertDiscussion = (p) async {
-        captured = p;
+    test('too-short message is rejected without a request', () async {
+      var called = false;
+      CommunityService.fakeInsertDiscussion = (_) async {
+        called = true;
         return _discussionRow();
       };
-      await CommunityService.startDiscussion(barcode: '111222333', title: '');
-      expect(captured!.containsKey('title'), isFalse);
+      final result = await CommunityService.startDiscussion(
+        barcode: '111222333',
+        title: kTitle,
+        body: 'hi',
+      );
+      expect(result, isNull);
+      expect(called, isFalse);
     });
 
     test('challengeId included when provided', () async {
@@ -424,16 +454,22 @@ void main() {
       };
       await CommunityService.startDiscussion(
         barcode: '111222333',
+        title: kTitle,
+        body: kBody,
         challengeId: 'ch-1',
       );
-      expect(captured!['challenge_id'], 'ch-1');
+      expect(captured!['p_challenge_id'], 'ch-1');
     });
 
     test('returns null on exception', () async {
       CommunityService.fakeInsertDiscussion = (_) async =>
           throw Exception('DB error');
       expect(
-        await CommunityService.startDiscussion(barcode: '111222333'),
+        await CommunityService.startDiscussion(
+          barcode: '111222333',
+          title: kTitle,
+          body: kBody,
+        ),
         isNull,
       );
     });
