@@ -4,7 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'dart:io';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:halal_checker/services/auth_service.dart';
 import 'package:halal_checker/services/issue_report_service.dart';
+import 'package:halal_checker/services/user_upload_service.dart';
 
 const kNote = 'Label shows beef gelatin with halal logo';
 
@@ -354,6 +360,99 @@ void main() {
       );
       final body = jsonDecode(captured.body) as Map<String, dynamic>;
       expect(body['expectedResult'], 'non_food');
+    });
+
+    test('photos are uploaded first and their paths sent', () async {
+      AuthService.setCurrentUserForTesting(
+        const User(
+          id: 'uid-r',
+          appMetadata: {},
+          userMetadata: {},
+          aud: 'authenticated',
+          createdAt: '2024-01-01T00:00:00',
+          isAnonymous: false,
+        ),
+      );
+      UserUploadService.enableForTesting();
+      final uploaded = <String>[];
+      UserUploadService.fakeUpload = (path, _, _) async => uploaded.add(path);
+      addTearDown(() {
+        UserUploadService.resetForTesting();
+        AuthService.resetForTesting();
+      });
+      final tmp = Directory.systemTemp.createTempSync('report_photos');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final photos = List.generate(
+        4,
+        (i) => File('${tmp.path}/p$i.jpg')..writeAsBytesSync([i]),
+      );
+
+      late http.Request captured;
+      IssueReportService.setHttpClientForTesting(
+        MockClient((req) async {
+          captured = req;
+          return http.Response(jsonEncode({}), 200);
+        }),
+      );
+      final result = await IssueReportService.reportWrongResult(
+        barcode: '111222333',
+        productName: 'Test Product',
+        currentResult: 'halal',
+        expectedResult: ExpectedResult.haram,
+        note: kNote,
+        photos: photos,
+      );
+      expect(result.success, isTrue);
+      // Capped at maxPhotos.
+      expect(uploaded, hasLength(IssueReportService.maxPhotos));
+      final body = jsonDecode(captured.body) as Map<String, dynamic>;
+      expect(body['photoPaths'], uploaded);
+      expect(uploaded.first, startsWith('uid-r/reports/'));
+    });
+
+    test('photos without sign-in fail without sending the report', () async {
+      UserUploadService.enableForTesting();
+      addTearDown(UserUploadService.resetForTesting);
+      var called = false;
+      IssueReportService.setHttpClientForTesting(
+        MockClient((_) async {
+          called = true;
+          return http.Response(jsonEncode({}), 200);
+        }),
+      );
+      final tmp = Directory.systemTemp.createTempSync('report_photos_anon');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final result = await IssueReportService.reportWrongResult(
+        barcode: '111222333',
+        productName: 'Test Product',
+        currentResult: 'halal',
+        expectedResult: ExpectedResult.haram,
+        note: kNote,
+        photos: [
+          File('${tmp.path}/a.jpg')..writeAsBytesSync([1]),
+        ],
+      );
+      expect(result.success, isFalse);
+      expect(called, isFalse);
+    });
+
+    test('anonymous caller sends the anon key as bearer', () async {
+      late http.Request captured;
+      IssueReportService.setHttpClientForTesting(
+        MockClient((req) async {
+          captured = req;
+          return http.Response(jsonEncode({}), 200);
+        }),
+      );
+      await IssueReportService.reportWrongResult(
+        barcode: '111222333',
+        productName: 'Test Product',
+        currentResult: 'halal',
+        expectedResult: ExpectedResult.haram,
+        note: kNote,
+      );
+      expect(captured.headers['Authorization'], startsWith('Bearer '));
+      expect(captured.headers['Authorization'], isNot('Bearer user-jwt'));
     });
   });
 }

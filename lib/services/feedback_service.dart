@@ -23,7 +23,24 @@ abstract class FeedbackRemote {
 /// `user_feedback` row + attachments in the private `user-uploads` bucket.
 /// Attachments require a signed-in user (storage RLS); text works anonymously.
 class SupabaseFeedbackRemote implements FeedbackRemote {
-  const SupabaseFeedbackRemote();
+  /// [insertRow] and [appVersion] are injectable for tests; by default the row
+  /// goes to Supabase and the version comes from the platform package info.
+  const SupabaseFeedbackRemote({this.insertRow, this.appVersion});
+
+  final Future<void> Function(Map<String, dynamic> row)? insertRow;
+  final Future<String?> Function()? appVersion;
+
+  static Future<String?> _platformAppVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return '${info.version}+${info.buildNumber}';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _insertIntoSupabase(Map<String, dynamic> row) =>
+      Supabase.instance.client.from('user_feedback').insert(row);
 
   @override
   Future<void> submit({
@@ -40,12 +57,8 @@ class SupabaseFeedbackRemote implements FeedbackRemote {
             UserUploadFolder.feedback,
             attachments.map(File.new).toList(),
           );
-    String? version;
-    try {
-      final info = await PackageInfo.fromPlatform();
-      version = '${info.version}+${info.buildNumber}';
-    } catch (_) {}
-    await Supabase.instance.client.from('user_feedback').insert({
+    final version = await (appVersion ?? _platformAppVersion)();
+    await (insertRow ?? _insertIntoSupabase)({
       'barcode': barcode,
       if (productName != null && productName.isNotEmpty)
         'product_name': productName,

@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:halal_checker/services/auth_service.dart';
+import 'package:halal_checker/services/user_upload_service.dart';
 
 import 'package:halal_checker/services/feedback_service.dart';
 
@@ -179,6 +185,78 @@ void main() {
         throwsA(isA<Exception>()),
       );
       expect(await service.getFeedbacksForBarcode('bc_fail'), isEmpty);
+    });
+  });
+
+  group('SupabaseFeedbackRemote', () {
+    const user = User(
+      id: 'uid-fb',
+      appMetadata: {},
+      userMetadata: {},
+      aud: 'authenticated',
+      createdAt: '2024-01-01T00:00:00',
+      isAnonymous: false,
+    );
+
+    tearDown(() {
+      UserUploadService.resetForTesting();
+      AuthService.resetForTesting();
+    });
+
+    test('anonymous text feedback: no user_id, no attachments', () async {
+      Map<String, dynamic>? row;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (r) async => row = r,
+        appVersion: () async => '1.3.27+80',
+      );
+      await remote.submit(barcode: '123', message: 'Wrong verdict');
+      expect(row!['barcode'], '123');
+      expect(row!['message'], 'Wrong verdict');
+      expect(row!['attachment_paths'], isEmpty);
+      expect(row!.containsKey('user_id'), isFalse);
+      expect(row!.containsKey('product_name'), isFalse);
+      expect(row!['app_version'], '1.3.27+80');
+      expect(row!['platform'], Platform.operatingSystem);
+    });
+
+    test('signed-in feedback uploads attachments and links paths', () async {
+      AuthService.setCurrentUserForTesting(user);
+      UserUploadService.enableForTesting();
+      final uploaded = <String>[];
+      UserUploadService.fakeUpload = (path, _, _) async => uploaded.add(path);
+      final tmp = Directory.systemTemp.createTempSync('fb_remote');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final photo = File('${tmp.path}/shot.jpg')..writeAsBytesSync([1]);
+
+      Map<String, dynamic>? row;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (r) async => row = r,
+        appVersion: () async => null,
+      );
+      await remote.submit(
+        barcode: '123',
+        message: 'See photo',
+        productName: 'Gummies',
+        attachments: [photo.path],
+      );
+      expect(row!['user_id'], 'uid-fb');
+      expect(row!['product_name'], 'Gummies');
+      expect(row!['attachment_paths'], uploaded);
+      expect(uploaded.single, startsWith('uid-fb/feedback/'));
+      expect(row!.containsKey('app_version'), isFalse);
+    });
+
+    test('attachments without sign-in fail before inserting', () async {
+      var inserted = false;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (_) async => inserted = true,
+        appVersion: () async => null,
+      );
+      await expectLater(
+        remote.submit(barcode: '1', message: 'x', attachments: ['/a.jpg']),
+        throwsStateError,
+      );
+      expect(inserted, isFalse);
     });
   });
 }
