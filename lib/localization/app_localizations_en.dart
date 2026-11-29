@@ -1749,4 +1749,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get reportResultSuspicious => 'Suspicious';
+
+  @override
+  String get reportResultRequiresCert => 'Needs halal certificate';
+
+  @override
+  String get reportReasonHint => 'Why is it wrong? (required)';
+
+  @override
+  String reportReasonTooShort(int min) {
+    return 'Please explain in at least $min characters.';
+  }
+
+  @override
+  String get reportAddPhoto => 'Add photo';
+
+  @override
+  String reportPhotosHint(int max) {
+    return 'Optional: up to $max photos of the ingredient list, label or certificate.';
+  }
+
+  @override
+  String get reportPhotosSignIn => 'Sign in to attach photos';
+
+  @override
+  String get photoTakePhoto => 'Take photo';
+
+  @override
+  String get photoChooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get attachPdfFile => 'Attach PDF file';
+
+  @override
+  String get feedbackAttachSignIn => 'Sign in to attach photos or files';
+
+  @override
+  String attachmentLimitReached(int max) {
+    return 'You can attach up to $max files.';
+  }
+
+  @override
+  String get adminVerifiedVerdict => 'Verified by HalalScan team';
 }

@@ -541,5 +541,18 @@
   "seeFullDetails": "Alle Details anzeigen",
   "fullDetailsTitle": "Vollständige Details",
   "shareAnalysis": "Teilen",
-  "linkCopied": "Link kopiert"
+  "linkCopied": "Link kopiert",
+  "reportResultSuspicious": "Verdächtig",
+  "reportResultRequiresCert": "Halal-Zertifikat nötig",
+  "reportReasonHint": "Warum ist es falsch? (Pflichtfeld)",
+  "reportReasonTooShort": "Bitte erkläre es in mindestens {min} Zeichen.",
+  "reportAddPhoto": "Foto hinzufügen",
+  "reportPhotosHint": "Optional: bis zu {max} Fotos der Zutatenliste, des Etiketts oder des Zertifikats.",
+  "reportPhotosSignIn": "Anmelden, um Fotos anzuhängen",
+  "photoTakePhoto": "Foto aufnehmen",
+  "photoChooseFromGallery": "Aus Galerie wählen",
+  "attachPdfFile": "PDF-Datei anhängen",
+  "feedbackAttachSignIn": "Anmelden, um Fotos oder Dateien anzuhängen",
+  "attachmentLimitReached": "Du kannst bis zu {max} Dateien anhängen.",
+  "adminVerifiedVerdict": "Vom HalalScan-Team geprüft"
 }

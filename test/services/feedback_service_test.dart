@@ -152,4 +152,54 @@ void main() {
       expect(withAttachment.first.id, equals(firstId));
     });
   });
+
+  group('FeedbackService — server submission', () {
+    test('sends feedback to the remote before saving locally', () async {
+      final remote = _RecordingRemote();
+      final service = FeedbackService(remote: remote);
+      await service.addFeedback(
+        'bc_remote',
+        'Label changed',
+        attachments: const ['/tmp/a.jpg'],
+        productName: 'Gummies',
+      );
+      expect(remote.calls, hasLength(1));
+      expect(remote.calls.first['message'], 'Label changed');
+      expect(remote.calls.first['productName'], 'Gummies');
+      expect(remote.calls.first['attachments'], ['/tmp/a.jpg']);
+      final local = await service.getFeedbacksForBarcode('bc_remote');
+      expect(local, hasLength(1));
+    });
+
+    test('remote failure throws and keeps nothing locally', () async {
+      final remote = _RecordingRemote()..fail = true;
+      final service = FeedbackService(remote: remote);
+      await expectLater(
+        service.addFeedback('bc_fail', 'Hello'),
+        throwsA(isA<Exception>()),
+      );
+      expect(await service.getFeedbacksForBarcode('bc_fail'), isEmpty);
+    });
+  });
+}
+
+class _RecordingRemote implements FeedbackRemote {
+  final calls = <Map<String, Object?>>[];
+  bool fail = false;
+
+  @override
+  Future<void> submit({
+    required String barcode,
+    required String message,
+    String? productName,
+    List<String> attachments = const [],
+  }) async {
+    if (fail) throw Exception('offline');
+    calls.add({
+      'barcode': barcode,
+      'message': message,
+      'productName': productName,
+      'attachments': attachments,
+    });
+  }
 }

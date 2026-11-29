@@ -110,6 +110,14 @@ class Product {
   /// re-fetch via the edge function instead of serving stale tag-less data.
   final bool tagsPopulated;
 
+  /// Admin verdict override (`product_analysis.admin_verdict`): one of halal,
+  /// haram, suspicious, requires_cert, non_food, unknown. When set it wins over
+  /// the computed verdict ([ProductVerdict.outcome]).
+  final String? adminVerdict;
+
+  /// When [adminVerdict] was set.
+  final DateTime? adminVerdictAt;
+
   /// Normalizes a product title the same way the edge function does for dedupe.
   static String normalizeProductNameForGeminiKey(String name) {
     return name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
@@ -172,6 +180,8 @@ class Product {
     this.allergensTags = const [],
     this.tracesTags = const [],
     this.tagsPopulated = false,
+    this.adminVerdict,
+    this.adminVerdictAt,
   });
 
   Product copyWith({
@@ -220,6 +230,8 @@ class Product {
     List<String>? allergensTags,
     List<String>? tracesTags,
     bool? tagsPopulated,
+    String? adminVerdict,
+    DateTime? adminVerdictAt,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -269,6 +281,8 @@ class Product {
     allergensTags: allergensTags ?? this.allergensTags,
     tracesTags: tracesTags ?? this.tracesTags,
     tagsPopulated: tagsPopulated ?? this.tagsPopulated,
+    adminVerdict: adminVerdict ?? this.adminVerdict,
+    adminVerdictAt: adminVerdictAt ?? this.adminVerdictAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -323,6 +337,9 @@ class Product {
     if (allergensTags.isNotEmpty) 'allergensTags': allergensTags,
     if (tracesTags.isNotEmpty) 'tracesTags': tracesTags,
     if (tagsPopulated) 'tagsPopulated': tagsPopulated,
+    if (adminVerdict != null) 'adminVerdict': adminVerdict,
+    if (adminVerdictAt != null)
+      'adminVerdictAt': adminVerdictAt!.toIso8601String(),
   };
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -414,5 +431,9 @@ class Product {
         ? List<String>.from(json['tracesTags'] as List)
         : const [],
     tagsPopulated: json['tagsPopulated'] as bool? ?? false,
+    adminVerdict: json['adminVerdict'] as String?,
+    adminVerdictAt: json['adminVerdictAt'] != null
+        ? DateTime.tryParse(json['adminVerdictAt'] as String)
+        : null,
   );
 }

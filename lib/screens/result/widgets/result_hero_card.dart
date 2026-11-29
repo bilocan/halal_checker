@@ -92,7 +92,13 @@ class ResultHeroCard extends StatelessWidget {
                                 ? loc.aiAnalysis
                                 : loc.keywordAnalysis,
                           ),
-                          if (product.isManaged)
+                          if (product.adminVerdict != null)
+                            _AnalysisBadge(
+                              key: const Key('result_admin_verified_badge'),
+                              icon: Icons.verified_user,
+                              label: loc.adminVerifiedVerdict,
+                            )
+                          else if (product.isManaged)
                             _AnalysisBadge(
                               icon: Icons.verified,
                               label: loc.managedProduct,
@@ -144,7 +150,7 @@ class ResultHeroCard extends StatelessWidget {
 }
 
 class _AnalysisBadge extends StatelessWidget {
-  const _AnalysisBadge({required this.icon, required this.label});
+  const _AnalysisBadge({super.key, required this.icon, required this.label});
 
   final IconData icon;
   final String label;

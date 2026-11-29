@@ -6,6 +6,8 @@ import 'package:http/testing.dart';
 
 import 'package:halal_checker/services/issue_report_service.dart';
 
+const kNote = 'Label shows beef gelatin with halal logo';
+
 void main() {
   // ── ExpectedResult.value ──────────────────────────────────────────────────
 
@@ -24,6 +26,22 @@ void main() {
 
     test('unknown → "unknown"', () {
       expect(ExpectedResult.unknown.value, 'unknown');
+    });
+
+    test('suspicious → "suspicious"', () {
+      expect(ExpectedResult.suspicious.value, 'suspicious');
+    });
+
+    test('requiresCert → "requires_cert"', () {
+      expect(ExpectedResult.requiresCert.value, 'requires_cert');
+    });
+  });
+
+  group('IssueReportService.isNoteValid', () {
+    test('requires at least minNoteLength characters after trim', () {
+      expect(IssueReportService.isNoteValid(''), isFalse);
+      expect(IssueReportService.isNoteValid('   short   '), isFalse);
+      expect(IssueReportService.isNoteValid('Contains E120'), isTrue);
     });
   });
 
@@ -63,6 +81,7 @@ void main() {
           barcode: '111222333',
           productName: 'Test Product',
           currentResult: 'halal',
+          note: kNote,
           expectedResult: ExpectedResult.haram,
         );
         expect(result.success, isFalse);
@@ -78,6 +97,7 @@ void main() {
           barcode: '111222333',
           productName: 'Test Product',
           currentResult: 'haram',
+          note: kNote,
           expectedResult: ExpectedResult.halal,
         );
         expect(result.success, isFalse);
@@ -91,6 +111,7 @@ void main() {
           barcode: '111222333',
           productName: 'Test Product',
           currentResult: 'halal',
+          note: kNote,
           expectedResult: ExpectedResult.nonFood,
         );
         expect(result.success, isFalse);
@@ -104,6 +125,7 @@ void main() {
           barcode: '111222333',
           productName: 'Test Product',
           currentResult: 'halal',
+          note: kNote,
           expectedResult: ExpectedResult.unknown,
         );
         expect(result.success, isFalse);
@@ -156,6 +178,7 @@ void main() {
           barcode: '111222333',
           productName: 'Test Product',
           currentResult: 'halal',
+          note: kNote,
           expectedResult: ExpectedResult.haram,
         );
         expect(result.success, isTrue);
@@ -172,6 +195,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.haram,
       );
       expect(result.success, isTrue);
@@ -187,6 +211,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.haram,
       );
       expect(result.success, isFalse);
@@ -200,6 +225,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.haram,
       );
       expect(result.success, isFalse);
@@ -213,6 +239,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.haram,
       );
       expect(result.success, isFalse);
@@ -226,6 +253,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.haram,
       );
       expect(result.success, isFalse);
@@ -250,7 +278,26 @@ void main() {
       expect(body['note'], 'Contains gelatin');
     });
 
-    test('empty note is omitted from request body', () async {
+    test('too-short note is rejected without a network call', () async {
+      var called = false;
+      IssueReportService.setHttpClientForTesting(
+        MockClient((_) async {
+          called = true;
+          return http.Response(jsonEncode({}), 200);
+        }),
+      );
+      final result = await IssueReportService.reportWrongResult(
+        barcode: '111222333',
+        productName: 'Test Product',
+        currentResult: 'halal',
+        expectedResult: ExpectedResult.haram,
+        note: 'bad',
+      );
+      expect(result.success, isFalse);
+      expect(called, isFalse);
+    });
+
+    test('sends clientVersion and empty photoPaths (current client)', () async {
       late http.Request captured;
       IssueReportService.setHttpClientForTesting(
         MockClient((req) async {
@@ -262,11 +309,32 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
-        expectedResult: ExpectedResult.haram,
-        note: '',
+        expectedResult: ExpectedResult.requiresCert,
+        note: kNote,
       );
       final body = jsonDecode(captured.body) as Map<String, dynamic>;
-      expect(body.containsKey('note'), isFalse);
+      expect(body['clientVersion'], IssueReportService.clientVersion);
+      expect(body['photoPaths'], isEmpty);
+      expect(body['expectedResult'], 'requires_cert');
+    });
+
+    test('signed-in token is sent as bearer (anon key otherwise)', () async {
+      late http.Request captured;
+      IssueReportService.setHttpClientForTesting(
+        MockClient((req) async {
+          captured = req;
+          return http.Response(jsonEncode({}), 200);
+        }),
+      );
+      IssueReportService.fakeAccessToken = () => 'user-jwt';
+      await IssueReportService.reportWrongResult(
+        barcode: '111222333',
+        productName: 'Test Product',
+        currentResult: 'halal',
+        expectedResult: ExpectedResult.haram,
+        note: kNote,
+      );
+      expect(captured.headers['Authorization'], 'Bearer user-jwt');
     });
 
     test('expectedResult.value is sent in request body', () async {
@@ -281,6 +349,7 @@ void main() {
         barcode: '111222333',
         productName: 'Test Product',
         currentResult: 'halal',
+        note: kNote,
         expectedResult: ExpectedResult.nonFood,
       );
       final body = jsonDecode(captured.body) as Map<String, dynamic>;

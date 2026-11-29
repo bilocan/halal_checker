@@ -16,6 +16,7 @@ import '../services/auth_service.dart';
 import '../utils/image_crop_helper.dart';
 import '../services/feedback_service.dart';
 import '../services/product_image_service.dart';
+import '../services/product_verdict.dart';
 import '../widgets/community_contribute_prompt.dart';
 import '../widgets/feedback_dialog.dart';
 import '../widgets/report_sheets.dart';
@@ -591,7 +592,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   ResultFooterActions(
                     loc: loc,
                     onScanAnother: () => Navigator.pop(context, 'scan_another'),
-                    onFeedback: () => _onFeedbackTap(context),
+                    onFeedback: () => _onFeedbackTap(context, product),
                     onReport: () => _showReportDialog(context, product),
                     onShare: _shareProduct,
                   ),
@@ -815,7 +816,7 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
-  void _onFeedbackTap(BuildContext context) {
+  void _onFeedbackTap(BuildContext context, Product product) {
     if (AppConfig.hasSupabase && AuthService.currentUser == null) {
       showSignInRequiredSheet(context);
       return;
@@ -823,6 +824,7 @@ class _ResultScreenState extends State<ResultScreen> {
     showFeedbackDialog(
       context: context,
       barcode: widget.barcode,
+      productName: product.name,
       feedbackService: _feedbackService,
       onSubmitted: _controller.loadFeedbacks,
     );
@@ -848,13 +850,14 @@ class _ResultScreenState extends State<ResultScreen> {
     Product product, {
     String initialNote = '',
   }) {
-    final String currentResult = product.isNonFood
-        ? 'non_food'
-        : product.isUnknown
-        ? 'unknown'
-        : product.isHalal
-        ? 'halal'
-        : 'haram';
+    final String currentResult = switch (ProductVerdict.outcome(product)) {
+      ProductOutcome.nonFood => 'non_food',
+      ProductOutcome.unknown => 'unknown',
+      ProductOutcome.halal => 'halal',
+      ProductOutcome.suspicious => 'suspicious',
+      ProductOutcome.noCert => 'requires_cert',
+      ProductOutcome.haram => 'haram',
+    };
 
     showModalBottomSheet<void>(
       context: context,
