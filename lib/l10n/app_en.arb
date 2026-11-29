@@ -728,5 +728,33 @@
   "seeFullDetails": "See full details",
   "fullDetailsTitle": "Full Details",
   "shareAnalysis": "Share",
-  "linkCopied": "Link copied"
+  "linkCopied": "Link copied",
+  "reportResultSuspicious": "Suspicious",
+  "reportResultRequiresCert": "Needs halal certificate",
+  "reportReasonHint": "Why is it wrong? (required)",
+  "reportReasonTooShort": "Please explain in at least {min} characters.",
+  "@reportReasonTooShort": {
+    "placeholders": {
+      "min": { "type": "int" }
+    }
+  },
+  "reportAddPhoto": "Add photo",
+  "reportPhotosHint": "Optional: up to {max} photos of the ingredient list, label or certificate.",
+  "@reportPhotosHint": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "reportPhotosSignIn": "Sign in to attach photos",
+  "photoTakePhoto": "Take photo",
+  "photoChooseFromGallery": "Choose from gallery",
+  "attachPdfFile": "Attach PDF file",
+  "feedbackAttachSignIn": "Sign in to attach photos or files",
+  "attachmentLimitReached": "You can attach up to {max} files.",
+  "@attachmentLimitReached": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "adminVerifiedVerdict": "Verified by HalalScan team"
 }

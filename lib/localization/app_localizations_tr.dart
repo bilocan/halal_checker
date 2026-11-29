@@ -1770,4 +1770,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get linkCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get reportResultSuspicious => 'Şüpheli';
+
+  @override
+  String get reportResultRequiresCert => 'Helal sertifikası gerekli';
+
+  @override
+  String get reportReasonHint => 'Neden yanlış? (zorunlu)';
+
+  @override
+  String reportReasonTooShort(int min) {
+    return 'Lütfen en az $min karakterle açıklayın.';
+  }
+
+  @override
+  String get reportAddPhoto => 'Fotoğraf ekle';
+
+  @override
+  String reportPhotosHint(int max) {
+    return 'İsteğe bağlı: içerik listesi, etiket veya sertifikanın en fazla $max fotoğrafı.';
+  }
+
+  @override
+  String get reportPhotosSignIn => 'Fotoğraf eklemek için giriş yapın';
+
+  @override
+  String get photoTakePhoto => 'Fotoğraf çek';
+
+  @override
+  String get photoChooseFromGallery => 'Galeriden seç';
+
+  @override
+  String get attachPdfFile => 'PDF dosyası ekle';
+
+  @override
+  String get feedbackAttachSignIn =>
+      'Fotoğraf veya dosya eklemek için giriş yapın';
+
+  @override
+  String attachmentLimitReached(int max) {
+    return 'En fazla $max dosya ekleyebilirsiniz.';
+  }
+
+  @override
+  String get adminVerifiedVerdict => 'HalalScan ekibi tarafından doğrulandı';
 }

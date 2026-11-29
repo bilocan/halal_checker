@@ -3249,6 +3249,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied'**
   String get linkCopied;
+
+  /// No description provided for @reportResultSuspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicious'**
+  String get reportResultSuspicious;
+
+  /// No description provided for @reportResultRequiresCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs halal certificate'**
+  String get reportResultRequiresCert;
+
+  /// No description provided for @reportReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is it wrong? (required)'**
+  String get reportReasonHint;
+
+  /// No description provided for @reportReasonTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please explain in at least {min} characters.'**
+  String reportReasonTooShort(int min);
+
+  /// No description provided for @reportAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get reportAddPhoto;
+
+  /// No description provided for @reportPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: up to {max} photos of the ingredient list, label or certificate.'**
+  String reportPhotosHint(int max);
+
+  /// No description provided for @reportPhotosSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to attach photos'**
+  String get reportPhotosSignIn;
+
+  /// No description provided for @photoTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get photoTakePhoto;
+
+  /// No description provided for @photoChooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoChooseFromGallery;
+
+  /// No description provided for @attachPdfFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach PDF file'**
+  String get attachPdfFile;
+
+  /// No description provided for @feedbackAttachSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to attach photos or files'**
+  String get feedbackAttachSignIn;
+
+  /// No description provided for @attachmentLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to {max} files.'**
+  String attachmentLimitReached(int max);
+
+  /// No description provided for @adminVerifiedVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by HalalScan team'**
+  String get adminVerifiedVerdict;
 }
 
 class _AppLocalizationsDelegate

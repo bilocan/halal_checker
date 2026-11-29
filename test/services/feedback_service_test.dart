@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:halal_checker/services/auth_service.dart';
+import 'package:halal_checker/services/user_upload_service.dart';
 
 import 'package:halal_checker/services/feedback_service.dart';
 
@@ -152,4 +158,126 @@ void main() {
       expect(withAttachment.first.id, equals(firstId));
     });
   });
+
+  group('FeedbackService — server submission', () {
+    test('sends feedback to the remote before saving locally', () async {
+      final remote = _RecordingRemote();
+      final service = FeedbackService(remote: remote);
+      await service.addFeedback(
+        'bc_remote',
+        'Label changed',
+        attachments: const ['/tmp/a.jpg'],
+        productName: 'Gummies',
+      );
+      expect(remote.calls, hasLength(1));
+      expect(remote.calls.first['message'], 'Label changed');
+      expect(remote.calls.first['productName'], 'Gummies');
+      expect(remote.calls.first['attachments'], ['/tmp/a.jpg']);
+      final local = await service.getFeedbacksForBarcode('bc_remote');
+      expect(local, hasLength(1));
+    });
+
+    test('remote failure throws and keeps nothing locally', () async {
+      final remote = _RecordingRemote()..fail = true;
+      final service = FeedbackService(remote: remote);
+      await expectLater(
+        service.addFeedback('bc_fail', 'Hello'),
+        throwsA(isA<Exception>()),
+      );
+      expect(await service.getFeedbacksForBarcode('bc_fail'), isEmpty);
+    });
+  });
+
+  group('SupabaseFeedbackRemote', () {
+    const user = User(
+      id: 'uid-fb',
+      appMetadata: {},
+      userMetadata: {},
+      aud: 'authenticated',
+      createdAt: '2024-01-01T00:00:00',
+      isAnonymous: false,
+    );
+
+    tearDown(() {
+      UserUploadService.resetForTesting();
+      AuthService.resetForTesting();
+    });
+
+    test('anonymous text feedback: no user_id, no attachments', () async {
+      Map<String, dynamic>? row;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (r) async => row = r,
+        appVersion: () async => '1.3.27+80',
+      );
+      await remote.submit(barcode: '123', message: 'Wrong verdict');
+      expect(row!['barcode'], '123');
+      expect(row!['message'], 'Wrong verdict');
+      expect(row!['attachment_paths'], isEmpty);
+      expect(row!.containsKey('user_id'), isFalse);
+      expect(row!.containsKey('product_name'), isFalse);
+      expect(row!['app_version'], '1.3.27+80');
+      expect(row!['platform'], Platform.operatingSystem);
+    });
+
+    test('signed-in feedback uploads attachments and links paths', () async {
+      AuthService.setCurrentUserForTesting(user);
+      UserUploadService.enableForTesting();
+      final uploaded = <String>[];
+      UserUploadService.fakeUpload = (path, _, _) async => uploaded.add(path);
+      final tmp = Directory.systemTemp.createTempSync('fb_remote');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final photo = File('${tmp.path}/shot.jpg')..writeAsBytesSync([1]);
+
+      Map<String, dynamic>? row;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (r) async => row = r,
+        appVersion: () async => null,
+      );
+      await remote.submit(
+        barcode: '123',
+        message: 'See photo',
+        productName: 'Gummies',
+        attachments: [photo.path],
+      );
+      expect(row!['user_id'], 'uid-fb');
+      expect(row!['product_name'], 'Gummies');
+      expect(row!['attachment_paths'], uploaded);
+      expect(uploaded.single, startsWith('uid-fb/feedback/'));
+      expect(row!.containsKey('app_version'), isFalse);
+    });
+
+    test('attachments without sign-in fail before inserting', () async {
+      var inserted = false;
+      final remote = SupabaseFeedbackRemote(
+        insertRow: (_) async => inserted = true,
+        appVersion: () async => null,
+      );
+      await expectLater(
+        remote.submit(barcode: '1', message: 'x', attachments: ['/a.jpg']),
+        throwsStateError,
+      );
+      expect(inserted, isFalse);
+    });
+  });
+}
+
+class _RecordingRemote implements FeedbackRemote {
+  final calls = <Map<String, Object?>>[];
+  bool fail = false;
+
+  @override
+  Future<void> submit({
+    required String barcode,
+    required String message,
+    String? productName,
+    List<String> attachments = const [],
+  }) async {
+    if (fail) throw Exception('offline');
+    calls.add({
+      'barcode': barcode,
+      'message': message,
+      'productName': productName,
+      'attachments': attachments,
+    });
+  }
 }

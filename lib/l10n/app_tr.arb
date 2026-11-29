@@ -546,5 +546,18 @@
   "seeFullDetails": "Tüm detayları gör",
   "fullDetailsTitle": "Tam Detaylar",
   "shareAnalysis": "Paylaş",
-  "linkCopied": "Bağlantı kopyalandı"
+  "linkCopied": "Bağlantı kopyalandı",
+  "reportResultSuspicious": "Şüpheli",
+  "reportResultRequiresCert": "Helal sertifikası gerekli",
+  "reportReasonHint": "Neden yanlış? (zorunlu)",
+  "reportReasonTooShort": "Lütfen en az {min} karakterle açıklayın.",
+  "reportAddPhoto": "Fotoğraf ekle",
+  "reportPhotosHint": "İsteğe bağlı: içerik listesi, etiket veya sertifikanın en fazla {max} fotoğrafı.",
+  "reportPhotosSignIn": "Fotoğraf eklemek için giriş yapın",
+  "photoTakePhoto": "Fotoğraf çek",
+  "photoChooseFromGallery": "Galeriden seç",
+  "attachPdfFile": "PDF dosyası ekle",
+  "feedbackAttachSignIn": "Fotoğraf veya dosya eklemek için giriş yapın",
+  "attachmentLimitReached": "En fazla {max} dosya ekleyebilirsiniz.",
+  "adminVerifiedVerdict": "HalalScan ekibi tarafından doğrulandı"
 }

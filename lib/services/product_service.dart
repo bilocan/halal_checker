@@ -633,6 +633,8 @@ class ProductService {
       'allergensTags': List<String>.from(row['allergens_tags'] as List? ?? []),
       'tracesTags': List<String>.from(row['traces_tags'] as List? ?? []),
       'tagsPopulated': (row['tags_version'] as int? ?? 0) > 0,
+      'adminVerdict': row['admin_verdict'] as String?,
+      'adminVerdictAt': row['admin_verdict_at'] as String?,
     });
   }
 

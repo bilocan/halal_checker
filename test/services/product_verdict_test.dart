@@ -303,4 +303,60 @@ void main() {
       }
     });
   });
+
+  group('ProductVerdict.outcome — admin verdict override', () {
+    test('admin halal wins over haram ingredients', () {
+      final p = base(haram: const ['gelatin']).copyWith(adminVerdict: 'halal');
+      expect(ProductVerdict.outcome(p), ProductOutcome.halal);
+    });
+
+    test('admin haram wins over halal flags', () {
+      final p = base(isHalal: true).copyWith(adminVerdict: 'haram');
+      expect(ProductVerdict.outcome(p), ProductOutcome.haram);
+    });
+
+    test('admin suspicious / requires_cert apply without lists', () {
+      expect(
+        ProductVerdict.outcome(
+          base(isHalal: true).copyWith(adminVerdict: 'suspicious'),
+        ),
+        ProductOutcome.suspicious,
+      );
+      expect(
+        ProductVerdict.outcome(
+          base(isHalal: true).copyWith(adminVerdict: 'requires_cert'),
+        ),
+        ProductOutcome.noCert,
+      );
+    });
+
+    test('admin non_food / unknown map to their outcomes', () {
+      expect(
+        ProductVerdict.outcome(base().copyWith(adminVerdict: 'non_food')),
+        ProductOutcome.nonFood,
+      );
+      expect(
+        ProductVerdict.outcome(
+          base(isHalal: true).copyWith(adminVerdict: 'unknown'),
+        ),
+        ProductOutcome.unknown,
+      );
+    });
+
+    test('unrecognised admin value falls back to computed verdict', () {
+      final p = base(haram: const ['pork']).copyWith(adminVerdict: 'bogus');
+      expect(ProductVerdict.outcome(p), ProductOutcome.haram);
+    });
+
+    test('adminVerdict survives JSON round-trip (local cache)', () {
+      final p = base().copyWith(
+        adminVerdict: 'halal',
+        adminVerdictAt: DateTime.utc(2026, 11, 29),
+      );
+      final restored = Product.fromJson(p.toJson());
+      expect(restored.adminVerdict, 'halal');
+      expect(restored.adminVerdictAt, DateTime.utc(2026, 11, 29));
+      expect(ProductVerdict.outcome(restored), ProductOutcome.halal);
+    });
+  });
 }

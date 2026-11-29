@@ -22,7 +22,30 @@ abstract final class ProductVerdict {
     return true;
   }
 
+  /// Maps `product_analysis.admin_verdict` values to an outcome.
+  static ProductOutcome? adminOutcome(String? adminVerdict) {
+    switch (adminVerdict) {
+      case 'halal':
+        return ProductOutcome.halal;
+      case 'haram':
+        return ProductOutcome.haram;
+      case 'suspicious':
+        return ProductOutcome.suspicious;
+      case 'requires_cert':
+        return ProductOutcome.noCert;
+      case 'non_food':
+        return ProductOutcome.nonFood;
+      case 'unknown':
+        return ProductOutcome.unknown;
+      default:
+        return null;
+    }
+  }
+
   static ProductOutcome outcome(Product product) {
+    // An admin-reviewed verdict wins over everything the engine computed.
+    final admin = adminOutcome(product.adminVerdict);
+    if (admin != null) return admin;
     if (product.isNonFood) return ProductOutcome.nonFood;
     if (product.isUnknown) return ProductOutcome.unknown;
     // Haram/suspicious can also come from labels or additives, not just the
