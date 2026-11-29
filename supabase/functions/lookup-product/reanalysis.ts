@@ -220,6 +220,8 @@ export async function computeStoredReanalysis(
     analyze_lang: verdict.analyzeLang ?? null,
     display_lang: verdict.displayLang ?? null,
     is_managed: existing.is_managed,
+    admin_verdict: existing.admin_verdict ?? null,
+    admin_verdict_at: existing.admin_verdict_at ?? null,
     last_analysed_at: new Date().toISOString(),
     fetched_at: productRow.fetchedAt,
     gemini_web_ingredient_lookup_at: productRow.geminiAt ?? null,

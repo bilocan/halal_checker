@@ -19,6 +19,16 @@ deno test --allow-env supabase/functions/lookup-product/
 
 App-side mirror: `lib/services/product_service.dart` + `lib/services/keyword_service.dart` (keyword safety override must stay equivalent).
 
+## Step 0 — admin verdict override (`product_analysis.admin_verdict`)
+
+When `admin_verdict` is set (via the `admin_apply_report` RPC after an admin approves a wrong-result report), it **wins over the computed verdict** in every consumer:
+
+- edge `toProduct` → `adminVerdict` / `adminVerdictAt` in the lookup response (`db.ts`)
+- app `ProductVerdict.outcome` (`lib/services/product_verdict.dart`)
+- web `getHalalStatus` (`halal-checker-web/lib/types.ts`)
+
+The engine still runs and its lists (haram/suspicious/warnings) keep being stored and shown; `upsertAnalysis` / `upsertProduct` never list the `admin_verdict*` columns, so re-analysis and retests cannot clobber the override (`persistence_test.ts`). The RPC also dual-writes legacy flags (`is_halal`, `is_unknown`, `is_non_food`, `requires_halal_cert`; halal clears haram/suspicious lists) for app versions that predate `adminVerdict`, and bumps `products.last_analysed_at` so app caches refresh. `is_managed` is **not** set. Undo: `admin_clear_verdict(barcode)` clears the override and marks the row stale.
+
 ---
 
 ## Request orchestration (`handler.ts`)

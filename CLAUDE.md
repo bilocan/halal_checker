@@ -89,6 +89,14 @@ Summary (server `computeVerdict`):
 2. **AI (optional)** — Gemini Flash → Claude Haiku; then vision OCR + AI when no text ingredients; skipped when `CLAUDE_ENABLED=false` / no keys / `skipAi` (stale re-analysis)
 3. **Post-rules (fixed order)** — keyword safety override → category → name fallback → halal cert → suspicious-only
 
+**Admin verdict override:** `product_analysis.admin_verdict` (set by `admin_apply_report` when an admin approves a wrong-result report) wins over the computed verdict in the edge response, app `ProductVerdict.outcome`, and web `getHalalStatus`. Re-analysis never overwrites it; `admin_clear_verdict` undoes it. See VERDICT_PIPELINE.md step 0.
+
+**Admin audit log:** `admin_audit_log` records admin writes (trigger `audit_admin_change` on admin-relevant tables, keyed on `auth.uid()` with an admin/moderator role; cascaded trigger writes skipped). Service-role paths attribute writes with `log_admin_action_as` (service role only). Superadmins read it in the web admin.
+
+**Web freshness:** `notify_web_revalidate` (pg_net) POSTs `{barcode}` to `{app_config.web_url}/api/revalidate` when a verdict, image, or name changes; needs Vault secret `web_revalidate_secret` (= Vercel `REVALIDATE_SECRET`) — no-op without it.
+
+**User uploads:** report photos and feedback attachments go to the private `user-uploads` bucket under `{uid}/reports|feedback/` (signed-in only, 20/day cap); admins read via signed URLs.
+
 Keyword safety override uses the **initial** keyword pass (`kwFirst`) after AI, so haram/suspicious keywords AI missed still force not halal.
 
 App mirror: [lib/services/product_service.dart](lib/services/product_service.dart), [lib/services/keyword_service.dart](lib/services/keyword_service.dart). Built-in lists: edge `keyword.ts` + app constants (keep aligned).

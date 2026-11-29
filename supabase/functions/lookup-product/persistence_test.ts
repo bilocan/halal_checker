@@ -100,3 +100,32 @@ Deno.test('persistLookupAndRespond — uses fallback when products_full returns 
   assertEquals(body.product.analysisMethod, 'keyword')
   assertEquals(body.product.isUnknown, true)
 })
+
+Deno.test('persistLookupAndRespond — re-analysis upserts never touch admin_verdict', async () => {
+  const payloads: Record<string, Record<string, unknown>> = {}
+  const supabase = {
+    from: (table: string) => {
+      if (table === 'products' || table === 'product_analysis') {
+        return {
+          upsert: async (row: Record<string, unknown>) => {
+            payloads[table] = row
+            return { error: null }
+          },
+        }
+      }
+      return {
+        select: () => ({
+          eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+        }),
+      }
+    },
+  } as unknown as Parameters<typeof persistLookupAndRespond>[0]
+
+  await persistLookupAndRespond(supabase, cors, productRow, analysisRow, fallbackRow)
+
+  for (const table of ['products', 'product_analysis']) {
+    const keys = Object.keys(payloads[table] ?? {})
+    assertEquals(keys.length > 0, true)
+    assertEquals(keys.some((k) => k.startsWith('admin_verdict')), false)
+  }
+})
