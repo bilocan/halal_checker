@@ -178,12 +178,28 @@ class CommunityService {
     return counts;
   }
 
+  /// Minimum lengths enforced by the `start_discussion` RPC.
+  static const int minDiscussionTitleLength = 3;
+  static const int minDiscussionBodyLength = 10;
+
+  static bool isDiscussionTitleValid(String title) =>
+      title.trim().length >= minDiscussionTitleLength;
+
+  static bool isDiscussionBodyValid(String body) =>
+      body.trim().length >= minDiscussionBodyLength;
+
+  /// Creates the discussion and its opening message atomically
+  /// (`start_discussion` RPC). Both topic and message are required.
   static Future<Discussion?> startDiscussion({
     required String barcode,
+    required String title,
+    required String body,
     String? challengeId,
-    String? title,
   }) async {
     if (!_supabaseAvailable) return null;
+    if (!isDiscussionTitleValid(title) || !isDiscussionBodyValid(body)) {
+      return null;
+    }
     if (fakeInsertDiscussion == null) {
       if (!await AuthService.ensureInitialized()) return null;
       final user = _db.auth.currentUser;
@@ -193,24 +209,24 @@ class CommunityService {
     final uid = fakeInsertDiscussion != null ? _uid : _db.auth.currentUser?.id;
     if (uid == null) return null;
     try {
-      final payload = <String, dynamic>{
-        'barcode': barcode,
-        'challenge_id': ?challengeId,
-        if (title != null && title.isNotEmpty) 'title': title,
-        'created_by': uid,
+      final params = <String, dynamic>{
+        'p_barcode': barcode,
+        'p_title': title.trim(),
+        'p_body': body.trim(),
+        'p_challenge_id': challengeId,
       };
       final row = fakeInsertDiscussion != null
-          ? await fakeInsertDiscussion!(payload)
+          ? await fakeInsertDiscussion!(params)
           : Map<String, dynamic>.from(
               await _db
-                      .from('discussions')
-                      .insert(payload)
+                      .rpc('start_discussion', params: params)
                       .select('*, profiles(username)')
                       .single()
                   as Map,
             );
       return row != null ? Discussion.fromJson(row) : null;
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('CommunityService.startDiscussion failed: $e\n$st');
       return null;
     }
   }

@@ -567,6 +567,21 @@
   "startDiscussionTitle": "Start a Discussion",
   "topicOptionalLabel": "Topic (optional)",
   "topicOptionalHint": "e.g. Is the gelatin source specified?",
+  "discussionTopicLabel": "Topic",
+  "discussionTopicRequired": "Please enter a topic (at least {min} characters).",
+  "@discussionTopicRequired": {
+    "placeholders": {
+      "min": { "type": "int" }
+    }
+  },
+  "discussionMessageLabel": "Your message",
+  "discussionMessageHint": "Describe your question or what you noticed on the product.",
+  "discussionMessageRequired": "Please write a message (at least {min} characters).",
+  "@discussionMessageRequired": {
+    "placeholders": {
+      "min": { "type": "int" }
+    }
+  },
   "startDiscussionButton": "Start Discussion",
   "linkedToChallenge": "Linked to challenge",
   "locked": "Locked",
