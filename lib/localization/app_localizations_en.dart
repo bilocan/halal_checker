@@ -1388,6 +1388,72 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save setting (superadmin only)';
 
   @override
+  String get promoSettingsTitle => 'Promo popup';
+
+  @override
+  String get promoSettingsDescription =>
+      'Show an event\'s poster on app start (and optionally on halalscan.at). Tapping it opens the event link.';
+
+  @override
+  String get promoShowInApp => 'Show in app';
+
+  @override
+  String get promoShowOnWeb => 'Show on halalscan.at';
+
+  @override
+  String get promoEndsAt => 'Show until';
+
+  @override
+  String get promoNoEndDate => 'No end date';
+
+  @override
+  String get promoSave => 'Save promo';
+
+  @override
+  String get promoSaved => 'Promo saved';
+
+  @override
+  String get promoResetHint =>
+      'Choosing an event with a different poster or link shows the popup again to everyone who closed it.';
+
+  @override
+  String get eventsTitle => 'Events';
+
+  @override
+  String get eventsMenuSubtitle => 'Seminars and talks with HalalScan';
+
+  @override
+  String get eventsLoadFailed => 'Could not load events';
+
+  @override
+  String get eventsRetry => 'Try again';
+
+  @override
+  String get eventsEmpty => 'No events yet';
+
+  @override
+  String get eventsUpcoming => 'Upcoming';
+
+  @override
+  String get eventsPast => 'Past events';
+
+  @override
+  String get eventsOpenLink => 'Details';
+
+  @override
+  String get promoEvent => 'Popup event';
+
+  @override
+  String get promoNoEvent => 'None (popup off)';
+
+  @override
+  String get promoEventRequired => 'Choose an event to show the popup';
+
+  @override
+  String get promoManageEventsHint =>
+      'Create and edit events at halalscan.at/admin/events.';
+
+  @override
   String get batchImportNoBarcodes => 'No valid barcodes found in file';
 
   @override

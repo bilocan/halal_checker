@@ -1387,6 +1387,73 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ayar kaydedilemedi (yalnızca süper yönetici)';
 
   @override
+  String get promoSettingsTitle => 'Tanıtım açılır penceresi';
+
+  @override
+  String get promoSettingsDescription =>
+      'Uygulama açılışında bir etkinliğin afişini gösterir (isteğe bağlı olarak halalscan.at\'te de). Dokununca etkinlik bağlantısı açılır.';
+
+  @override
+  String get promoShowInApp => 'Uygulamada göster';
+
+  @override
+  String get promoShowOnWeb => 'halalscan.at\'te göster';
+
+  @override
+  String get promoEndsAt => 'Şu tarihe kadar göster';
+
+  @override
+  String get promoNoEndDate => 'Bitiş tarihi yok';
+
+  @override
+  String get promoSave => 'Tanıtımı kaydet';
+
+  @override
+  String get promoSaved => 'Tanıtım kaydedildi';
+
+  @override
+  String get promoResetHint =>
+      'Farklı afiş veya bağlantıya sahip bir etkinlik seçildiğinde, pencereyi kapatmış olanlar dahil herkes tekrar görür.';
+
+  @override
+  String get eventsTitle => 'Etkinlikler';
+
+  @override
+  String get eventsMenuSubtitle => 'HalalScan ile seminerler ve sunumlar';
+
+  @override
+  String get eventsLoadFailed => 'Etkinlikler yüklenemedi';
+
+  @override
+  String get eventsRetry => 'Tekrar dene';
+
+  @override
+  String get eventsEmpty => 'Henüz etkinlik yok';
+
+  @override
+  String get eventsUpcoming => 'Yaklaşan';
+
+  @override
+  String get eventsPast => 'Geçmiş etkinlikler';
+
+  @override
+  String get eventsOpenLink => 'Ayrıntılar';
+
+  @override
+  String get promoEvent => 'Açılır pencere etkinliği';
+
+  @override
+  String get promoNoEvent => 'Yok (açılır pencere kapalı)';
+
+  @override
+  String get promoEventRequired =>
+      'Açılır pencereyi göstermek için bir etkinlik seçin';
+
+  @override
+  String get promoManageEventsHint =>
+      'Etkinlikleri halalscan.at/admin/events adresinde oluşturup düzenleyin.';
+
+  @override
   String get batchImportNoBarcodes => 'Dosyada geçerli barkod bulunamadı';
 
   @override
