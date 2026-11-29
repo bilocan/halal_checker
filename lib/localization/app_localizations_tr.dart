@@ -1490,6 +1490,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get topicOptionalHint => 'örn. Jelatin kaynağı belirtilmiş mi?';
 
   @override
+  String get discussionTopicLabel => 'Konu';
+
+  @override
+  String discussionTopicRequired(int min) {
+    return 'Lütfen bir konu girin (en az $min karakter).';
+  }
+
+  @override
+  String get discussionMessageLabel => 'Mesajınız';
+
+  @override
+  String get discussionMessageHint =>
+      'Sorunuzu veya üründe fark ettiğiniz şeyi açıklayın.';
+
+  @override
+  String discussionMessageRequired(int min) {
+    return 'Lütfen bir mesaj yazın (en az $min karakter).';
+  }
+
+  @override
   String get startDiscussionButton => 'Tartışmayı Başlat';
 
   @override

@@ -1514,6 +1514,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get topicOptionalHint => 'z. B. Ist die Gelatinequelle angegeben?';
 
   @override
+  String get discussionTopicLabel => 'Thema';
+
+  @override
+  String discussionTopicRequired(int min) {
+    return 'Bitte gib ein Thema ein (mindestens $min Zeichen).';
+  }
+
+  @override
+  String get discussionMessageLabel => 'Deine Nachricht';
+
+  @override
+  String get discussionMessageHint =>
+      'Beschreibe deine Frage oder was dir am Produkt aufgefallen ist.';
+
+  @override
+  String discussionMessageRequired(int min) {
+    return 'Bitte schreibe eine Nachricht (mindestens $min Zeichen).';
+  }
+
+  @override
   String get startDiscussionButton => 'Diskussion starten';
 
   @override

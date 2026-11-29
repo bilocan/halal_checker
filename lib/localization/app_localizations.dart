@@ -2758,6 +2758,36 @@ abstract class AppLocalizations {
   /// **'e.g. Is the gelatin source specified?'**
   String get topicOptionalHint;
 
+  /// No description provided for @discussionTopicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get discussionTopicLabel;
+
+  /// No description provided for @discussionTopicRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a topic (at least {min} characters).'**
+  String discussionTopicRequired(int min);
+
+  /// No description provided for @discussionMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get discussionMessageLabel;
+
+  /// No description provided for @discussionMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your question or what you noticed on the product.'**
+  String get discussionMessageHint;
+
+  /// No description provided for @discussionMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a message (at least {min} characters).'**
+  String discussionMessageRequired(int min);
+
   /// No description provided for @startDiscussionButton.
   ///
   /// In en, this message translates to:

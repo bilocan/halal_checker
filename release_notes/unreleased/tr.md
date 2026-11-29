@@ -7,3 +7,5 @@
 - Geri bildirim: Galeriden fotoğraf ekleyin, fotoğraf çekin veya PDF ekleyin — geri bildiriminiz artık HalalScan ekibine ulaşıyor.
 
 - HalalScan ekibinin incelediği ürünlerde “HalalScan ekibi tarafından doğrulandı” rozeti görünür.
+
+- Tartışma başlatırken artık bir konu ve mesaj girmeniz gerekiyor; böylece başkaları sorunuzu görebilir.

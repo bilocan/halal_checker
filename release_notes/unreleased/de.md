@@ -7,3 +7,5 @@
 - Feedback geben: Füge Fotos aus der Galerie hinzu, nimm ein Foto auf oder hänge ein PDF an – dein Feedback erreicht jetzt das HalalScan-Team.
 
 - Vom HalalScan-Team geprüfte Produkte zeigen das Abzeichen „Vom HalalScan-Team geprüft“.
+
+- Beim Starten einer Diskussion gibst du jetzt ein Thema und eine Nachricht an, damit andere deine Frage sehen.

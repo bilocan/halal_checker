@@ -7,3 +7,5 @@
 - Provide feedback: attach photos from your gallery, take a photo, or add a PDF — your feedback now reaches the HalalScan team.
 
 - Products reviewed by the HalalScan team show a “Verified by HalalScan team” badge.
+
+- Starting a discussion now asks for a topic and a message, so others can see your question.
